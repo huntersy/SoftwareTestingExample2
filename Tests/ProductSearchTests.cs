@@ -6,8 +6,22 @@ public class ProductSearchTests:UiTest
  [Test,Category("Smoke")] public async Task TC06_BackpackIsListed(){Assert.That(await (await Open()).NamesAsync(),Does.Contain(TestUsers.Backpack));}
  [Test] public async Task TC07_BikeLightIsListed(){Assert.That(await (await Open()).NamesAsync(),Does.Contain(TestUsers.BikeLight));}
  [Test] public async Task TC08_BoltTShirtIsListed(){Assert.That(await (await Open()).NamesAsync(),Does.Contain("Sauce Labs Bolt T-Shirt"));}
- [Test] public async Task TC09_AllProductsHavePrices(){Assert.That(await Page.Locator(".inventory_item_price").CountAsync(),Is.EqualTo(0));var p=await Open();Assert.That(await p.PricesAsync(),Has.Count.EqualTo(6));}
- [Test] public async Task TC10_ProductNamesAreUnique(){var n=await (await Open()).NamesAsync();Assert.That(n.Distinct().Count(),Is.EqualTo(n.Count));}
+    [Test]
+    public async Task TC09_AllProductsHavePrices()
+    {
+        var productsPage = await Open();
+        var prices = await productsPage.PricesAsync();
+
+        Assert.That(prices, Has.Count.EqualTo(6),
+            "All six inventory products should display a price.");
+
+        foreach (var price in prices)
+        {
+            Assert.That(price, Does.Match(@"^\$\d+\.\d{2}$"),
+                $"Product price '{price}' should use the expected currency format.");
+        }
+    }
+    [Test] public async Task TC10_ProductNamesAreUnique(){var n=await (await Open()).NamesAsync();Assert.That(n.Distinct().Count(),Is.EqualTo(n.Count));}
  [Test] public async Task TC11_ProductDescriptionsAreDisplayed(){await Open();Assert.That(await Page.Locator(".inventory_item_desc").CountAsync(),Is.EqualTo(6));}
  [Test] public async Task TC12_ProductImagesAreDisplayed(){await Open();Assert.That(await Page.Locator(".inventory_item_img img").CountAsync(),Is.EqualTo(6));}
  [Test] public async Task TC13_AddToCartButtonsAreAvailable(){await Open();Assert.That(await Page.Locator("button[data-test^='add-to-cart-']").CountAsync(),Is.EqualTo(6));}

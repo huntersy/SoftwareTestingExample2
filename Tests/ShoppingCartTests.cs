@@ -2,8 +2,18 @@ using Microsoft.Playwright.NUnit;using NUnit.Framework;using SoftwareTestingExam
 namespace SoftwareTestingExample.Tests;
 public class ShoppingCartTests:UiTest
 {
- async Task<ProductsPage> Open(){var l=new LoginPage(Page);await l.NavigateAsync();await l.LoginAsync(TestUsers.Standard,TestUsers.Password);var p=new ProductsPage(Page);await p.IsInventoryVisibleAsync();return p;}
- [Test,Category("Smoke")] public async Task TC22_AddingItemUpdatesBadge(){var p=await Open();await p.AddAsync(TestUsers.BackpackSlug);Assert.That(await p.CartCountAsync(),Is.EqualTo(1));}
+    private async Task<ProductsPage> Open()
+    {
+        var loginPage = new LoginPage(Page);
+        await loginPage.NavigateAsync();
+        await loginPage.LoginAsync(TestUsers.Standard, TestUsers.Password);
+
+        var productsPage = new ProductsPage(Page);
+        await productsPage.WaitForInventoryAsync();
+
+        return productsPage;
+    }
+    [Test,Category("Smoke")] public async Task TC22_AddingItemUpdatesBadge(){var p=await Open();await p.AddAsync(TestUsers.BackpackSlug);Assert.That(await p.CartCountAsync(),Is.EqualTo(1));}
  [Test] public async Task TC23_AddedProductAppearsInCart(){var p=await Open();await p.AddAsync(TestUsers.BackpackSlug);await p.OpenCartAsync();Assert.That(await new CartPage(Page).NamesAsync(),Does.Contain(TestUsers.Backpack));}
  [Test] public async Task TC24_CartShowsCorrectPrice(){var p=await Open();await p.AddAsync(TestUsers.BackpackSlug);await p.OpenCartAsync();Assert.That(await new CartPage(Page).PriceAsync(TestUsers.Backpack),Is.EqualTo("$29.99"));}
  [Test] public async Task TC25_CartQuantityDefaultsToOne(){var p=await Open();await p.AddAsync(TestUsers.BackpackSlug);await p.OpenCartAsync();Assert.That(await new CartPage(Page).QuantityAsync(TestUsers.Backpack),Is.EqualTo("1"));}

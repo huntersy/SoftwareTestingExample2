@@ -13,6 +13,14 @@ public class LoginPage:BasePage
  public Task<bool> IsPasswordVisibleAsync()=>Pass.IsVisibleAsync();
  public Task<bool> IsLoginButtonVisibleAsync()=>Submit.IsVisibleAsync();
  public async Task LoginAsync(string u,string p){await User.FillAsync(u);await Pass.FillAsync(p);await Submit.ClickAsync();}
- public Task<bool> IsErrorVisibleAsync()=>Error.IsVisibleAsync();
- public Task<string> GetErrorAsync()=>Error.InnerTextAsync();
+    public Task<bool> IsErrorVisibleAsync()
+    {
+        return Error.IsVisibleAsync();
+    }
+
+    public async Task<string> GetErrorAsync()
+    {
+        await VisibleAsync(Error);
+        return await Error.InnerTextAsync();
+    }
 }
