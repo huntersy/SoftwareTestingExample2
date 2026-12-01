@@ -1,41 +1,54 @@
 # SoftwareTestingExample2 — SauceDemo Playwright NUnit Framework
 
-C# end-to-end UI automation using .NET 8, Microsoft Playwright, NUnit, and the Page Object Model.
+A C# end-to-end UI automation framework built with .NET 8, Microsoft Playwright, NUnit, and the Page Object Model (POM). The project demonstrates maintainable test architecture, reusable page abstractions, automated regression coverage, and CI execution with GitHub Actions.
 
-- **Application:** https://www.saucedemo.com/
-- **Framework:** Playwright .NET 1.64.1 / NUnit 3.14
-- **Coverage:** 40 automated UI tests across 8 classes
-- **Browser:** Chromium; tests execute sequentially
+- **Application under test:** https://www.saucedemo.com/
+- **Framework:** Playwright .NET 1.64.1, NUnit 3.14.0
+- **Test coverage:** 40 UI tests across 8 test classes
+- **Browser:** Chromium
+- **Execution:** Sequential tests with isolated browser contexts
 - **CI:** GitHub Actions smoke and full-regression workflows
 
 ## Test accounts
 
 | Username | Password | Expected behavior |
 |---|---|---|
-| standard_user | secret_sauce | Normal inventory, cart, checkout flows |
-| locked_out_user | secret_sauce | Login blocked with explanatory message |
+| `standard_user` | `secret_sauce` | Normal inventory, cart, and checkout flows |
+| `locked_out_user` | `secret_sauce` | Login is blocked with an explanatory message |
 
-SauceDemo supplies seeded accounts. The project does not create customer accounts, use registration endpoints, or rely on account-provisioning APIs.
+SauceDemo provides seeded test accounts. This project does not create customer accounts, call registration endpoints, or depend on account-provisioning APIs.
 
-## Test coverage (40)
+## Test coverage
 
-| Class | Count | Scenarios |
+The suite contains 40 automated UI tests organized by application feature.
+
+| Test class | Tests | Coverage |
 |---|---:|---|
-| HomePageTests | 5 | Inventory access, heading, catalog count, URL, initial cart badge |
-| ProductSearchTests | 8 | Catalog content, product data, descriptions, prices, images, controls |
-| ProductDetailsTests | 4 | Name, description, price, return navigation |
-| ProductFilterTests | 4 | Name A–Z/Z–A and price low–high/high–low sorting |
-| ShoppingCartTests | 8 | Add/remove, badge, contents, price, quantity, multiple items, navigation |
-| LoginTests | 5 | Valid, locked-out, invalid username/password, empty credentials |
-| RegistrationTests | 1 | Authenticated logout (registration is not a SauceDemo feature) |
-| CheckoutTests | 5 | Required information, field validation, successful purchase |
-| **Total** | **40** | |
+| HomePageTests | 5 | Inventory access, page heading, catalog count, URL, initial cart badge |
+| ProductSearchTests | 8 | Catalog content, product data, descriptions, prices, images, and controls |
+| ProductDetailsTests | 4 | Product name, description, price, and return navigation |
+| ProductFilterTests | 4 | Product sorting by name and price in both directions |
+| ShoppingCartTests | 8 | Add/remove items, cart badge, contents, price, quantity, multiple items, navigation |
+| LoginTests | 5 | Valid login, locked-out user, invalid username/password, empty credentials |
+| RegistrationTests | 1 | Authenticated logout; registration is not a SauceDemo feature |
+| CheckoutTests | 5 | Required information, field validation, and successful simulated purchase |
+| **Total** | **40** | **8 test classes** |
 
-The former Automation Exercise search, category, registration, invoice, and account API tests were replaced with functionality supported by SauceDemo.
+The suite was adapted to SauceDemo. Tests for the previous Automation Exercise application—such as category search, registration, invoice generation, and account API scenarios—are not represented as SauceDemo functionality.
 
-## Smoke and regression
+## Smoke and full regression
 
-Six tests are tagged `Smoke`: inventory access, backpack listing, product details, alphabetical sorting, add-to-cart badge, and checkout validation.
+Seven tests are tagged as smoke tests to provide a focused check of critical application functionality:
+
+1. `TC01_StandardUserCanOpenInventory`
+2. `TC06_BackpackIsListed`
+3. `TC14_DetailsShowSelectedProductName`
+4. `TC18_SortNamesAscending`
+5. `TC22_AddingItemUpdatesBadge`
+6. `TC30_ValidCredentialsLogin`
+7. `TC36_CheckoutRequiresCustomerInformation`
+
+Run the smoke suite or the complete regression suite locally:
 
 ```powershell
 dotnet test --configuration Release --filter "TestCategory=Smoke"
@@ -44,24 +57,72 @@ dotnet test --configuration Release
 
 | Workflow | Trigger | Scope |
 |---|---|---|
-| [Smoke E2E](.github/workflows/smoke.yml) | Push/PR to main, manual | 6 tests |
-| [Full Regression](.github/workflows/playwright.yml) | Nightly 06:00 UTC, manual | 40 tests |
+| [Smoke E2E](.github/workflows/smoke.yml) | Push or pull request to `main`; manual | 7 smoke tests |
+| [Full Regression](.github/workflows/playwright.yml) | Nightly at 06:00 UTC; manual | 40 regression tests |
 
-Both workflows restore/build, cache NuGet packages, install Chromium, publish NUnit TRX reports, and upload failure diagnostics for 14 days.
+Both workflows restore and build the project, install Chromium, publish NUnit TRX test reports, and upload available failure diagnostics. Uploaded artifacts are retained for 14 days.
 
-## Architecture
+### Latest successful CI runs
+
+- [Smoke E2E — 7 passed](https://github.com/huntersy/SoftwareTestingExample2/actions/runs/46361004952)
+- [Full Regression — 40 passed](https://github.com/huntersy/SoftwareTestingExample2/actions/runs/46380436448)
+
+These runs validated commit `a18db18`.
+
+## Page Object Model architecture
+
+The framework separates page-specific UI interactions from test scenarios. Page classes encapsulate locators and reusable actions; NUnit test classes describe and verify user-facing behavior. A shared test base manages browser-test lifecycle and diagnostics.
 
 ```text
-Pages/       BasePage, LoginPage, ProductsPage, ProductDetailsPage, CartPage, CheckoutPage
-TestData/    TestUsers
-Tests/       8 NUnit test classes + UiTests lifecycle
-Utilities/   TestConfig, TestLogger
-.github/     smoke.yml, playwright.yml
+SoftwareTestingExample2/
+├── Pages/
+│   ├── BasePage.cs
+│   ├── LoginPage.cs
+│   ├── ProductsPage.cs
+│   ├── ProductDetailsPage.cs
+│   ├── CartPage.cs
+│   └── CheckoutPage.cs
+├── TestData/
+│   └── TestUsers.cs
+├── Tests/
+│   ├── CheckoutTests.cs
+│   ├── HomePageTests.cs
+│   ├── LoginTests.cs
+│   ├── ProductDetailsTests.cs
+│   ├── ProductFilterTests.cs
+│   ├── ProductSearchTests.cs
+│   ├── RegistrationTests.cs
+│   ├── ShoppingCartTests.cs
+│   └── UiTests.cs
+├── Utilities/
+│   ├── TestConfig.cs
+│   └── TestLogger.cs
+└── .github/
+    └── workflows/
+        ├── smoke.yml
+        └── playwright.yml
 ```
+
+## Technology and dependencies
+
+| Technology | Version / purpose |
+|---|---|
+| .NET | 8 |
+| Microsoft.Playwright.NUnit | 1.64.1 |
+| NUnit | 3.14.0 |
+| NUnit3TestAdapter | 4.5.0 |
+| Microsoft.NET.Test.Sdk | 17.8.0 |
+| NUnit.Analyzers | 3.9.0 |
+| coverlet.collector | 6.0.0; collector package is included |
 
 ## Local setup (Windows PowerShell)
 
-Prerequisites: Git and .NET 8 SDK.
+### Prerequisites
+
+- Git
+- .NET 8 SDK
+
+### Clone and run
 
 ```powershell
 git clone https://github.com/huntersy/SoftwareTestingExample2.git
@@ -72,27 +133,44 @@ dotnet build
 dotnet test
 ```
 
+Run the release configuration:
+
+```powershell
+dotnet test --configuration Release
+```
+
 ## Configuration
 
-The default URL is `https://www.saucedemo.com`, centralized in `Utilities/TestConfig.cs`. Override with `BASE_URL` when using an authorized compatible environment:
+The default application URL is `https://www.saucedemo.com`, centralized in `Utilities/TestConfig.cs`. The application URL can be overridden with the `BASE_URL` environment variable when targeting an authorized compatible environment:
 
 ```powershell
 $env:BASE_URL = "https://www.saucedemo.com"
 dotnet test --configuration Release
 ```
 
-The default Playwright timeout is 15 seconds. Tests use isolated browser contexts and execute sequentially to prevent shared demo-account state collisions.
+The default Playwright timeout is 15 seconds. Tests use isolated browser contexts and run sequentially to avoid collisions when interacting with the shared demo service.
 
-## Diagnostics
+## Test diagnostics
 
-A Playwright trace (screenshots, DOM snapshots, and source capture) starts for every test. Passing tests stop tracing without saving an archive. Failed tests save a full-page PNG and trace ZIP under `TestResults/FailureArtifacts`. Structured JSON lifecycle events are written to NUnit output. CI uploads TRX reports and available failure diagnostics.
+The shared `UiTests.cs` lifecycle starts Playwright tracing for each test.
 
-View a trace:
+- Passing tests stop tracing without saving a trace archive.
+- Failed tests save a full-page PNG screenshot and a Playwright trace ZIP under `TestResults/FailureArtifacts`.
+- Screenshot and trace capture are independently guarded so a diagnostic failure does not hide the original test failure.
+- Structured JSON lifecycle events are written to NUnit output.
+- CI publishes TRX results and uploads available failure artifacts.
+
+Open a trace locally with the Playwright trace viewer:
 
 ```powershell
 .\bin\Release\net8.0\playwright.ps1 show-trace path\to\trace.zip
 ```
 
-## Reliability notes
+## Reliability and scope
 
-SauceDemo is a public demo service; hosting and availability remain outside this repository's control. The suite removes the previous application's API setup and HTTP-retry workarounds. It uses seeded accounts, isolated browser contexts, and sequential execution. Checkout verifies the demo application's simulated flow; no real payment service or customer data is used. Firefox, WebKit, parallel execution, and API testing are not configured.
+- The application is a public demo service; its availability and behavior are outside this repository's control.
+- Tests use seeded SauceDemo accounts and do not perform real customer transactions.
+- Checkout verifies the application's simulated purchase flow; no real payment service or customer data is used.
+- Chromium is configured. Firefox and WebKit are not currently part of the browser matrix.
+- Tests execute sequentially; parallel execution and API testing are not currently configured.
+- The `coverlet.collector` package is present, but this README does not claim that a coverage report is generated by the CI workflows.
